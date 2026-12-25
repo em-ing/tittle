@@ -30,7 +30,6 @@ const TREE = {
 // so in an encoding it becomes {PROTOCOL}{TLD}.{DOMAINROUTE}
 // protocol and TLD can be seperated because protocol is always one bit
 function toTree(_url) {
-    console.log("ENCODE RAN")
     let url = new URL(_url);
     let protocol = TREE["PROTOCOL"][url.protocol];
     let tld = letterDist.encode([url.hostname.split(".").pop()], letterDist.dists.tldDist)
@@ -75,8 +74,14 @@ function decode(txt) {
 }
 
 // TODO: Allow either multi encoding/decoding OR run a tokenizer on the raw binary strings and encode THOSE
-let url = "https://www.google.com/?q=ieatbabies"
-console.log(
-
-    `Raw:${url}\nEncoded: ${toTree(url)}\nDecoded: ${decode(toTree(url))}\nSuccess: ${(() => {return (url===decode(toTree(url)))})()}`
-)
+(() => {
+    let url = "https://www.google.com/?q=ieatbabies"
+    let encoded = toTree(url)
+    let decoded = decode(encoded)
+    let success = (encoded == url)
+    console.log("Raw: " + url)
+    console.log("Encoded: " + encoded)
+    console.log("Decoded: " + decoded)
+    console.log("Successful: " + success);
+    console.log("Saved size: " + (1-   (encoded.length/url.length))*100   + "%")
+})()
