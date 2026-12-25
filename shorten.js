@@ -1,7 +1,6 @@
 import b87 from "./codec/b87.js"
 import letterDist from "./codec/letterDist.js"
 // not using this yet
-import tldDist from "./codec/tldDist.js"
 function toBin(x) {
     return (x >>> 0).toString(2);
 }
@@ -34,7 +33,7 @@ function toTree(_url) {
     console.log("ENCODE RAN")
     let url = new URL(_url);
     let protocol = TREE["PROTOCOL"][url.protocol];
-    let tld = tldDist.encode([url.hostname.split(".").pop()])
+    let tld = letterDist.encode([url.hostname.split(".").pop()], letterDist.dists.tldDist)
     // has WWW
     let WWW = (url.hostname.split(".")[0] == "www") ? "1" :"0"
     // let TLD = TREE["TLD"][url.hostname.split(".").pop()]
@@ -53,8 +52,8 @@ function toTree(_url) {
     domain.splice(-1)
     domain = (domain.length > 1 && domain[0] == "www") ? domain.slice(1) : domain
     domain = domain.join()
-    let route = url.pathname
-    let final =`${b87.encode("".concat(protocol, WWW, tld))}.${b87.encode(letterDist.encode(domain))}.${b87.encode(letterDist.encode(route))}` 
+    let route = url.href.slice(url.origin.length)
+    let final =`${b87.encode("".concat(protocol, WWW, tld))}.${b87.encode(letterDist.encode(domain, letterDist.dists.domainDist))}.${b87.encode(letterDist.encode(route, letterDist.dists.pathDist))}` 
     return final
 }
 
@@ -68,14 +67,16 @@ function decode(txt) {
         ? "https://"
         : "http://";
     let WWW = protocolWWWTLD.charAt(1) === "0" ? "" : "www."
-    let tldDecoded = tldDist.decode(protocolWWWTLD.slice(2))
-    let domainDecoded = letterDist.decode(domain)
-    let routeDecoded = letterDist.decode(route)
+    let tldDecoded = letterDist.decode(protocolWWWTLD.slice(2), letterDist.dists.tldDist)
+    let domainDecoded = letterDist.decode(domain, letterDist.dists.domainDist)
+    let routeDecoded = letterDist.decode(route, letterDist.dists.pathDist)
     
     return `${protocolDecoded}${WWW}${domainDecoded}.${tldDecoded}${routeDecoded}`
 }
 
 // TODO: Allow either multi encoding/decoding OR run a tokenizer on the raw binary strings and encode THOSE
-let x = ((toTree("https://www.google.com/i/hate/france/so/much")))
-console.log(x+"\n")
-console.log(decode(x))
+let url = "https://www.google.com/?q=ieatbabies"
+console.log(
+
+    `Raw:${url}\nEncoded: ${toTree(url)}\nDecoded: ${decode(toTree(url))}\nSuccess: ${(() => {return (url===decode(toTree(url)))})()}`
+)

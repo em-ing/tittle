@@ -1018,33 +1018,4 @@ let dist = {
     "be" : 111111111,
 }
 
-
-
-const reverseDist = Object.fromEntries(
-  Object.entries(dist).map(([char, code]) => [code, char])
-);
-
-
-function decode(bin) {
-    let result = '';
-    let current = '';
-
-    for (const bit of bin) {
-        current += bit;
-        if (reverseDist[current] !== undefined) {
-            result += reverseDist[current];
-            current = '';
-        }
-    }
-  return result;
-}
-
-function encode(inp) {
-    return [...inp]
-        .map(char => {
-            return dist[char];
-        })
-    .join('');
-}
-
-export default {encode, decode}
+export default dist
