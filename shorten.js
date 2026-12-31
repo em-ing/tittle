@@ -78,7 +78,7 @@ function decode(txt) {
     let url = "https://www.google.com/?q=ieatbabies"
     let encoded = toTree(url)
     let decoded = decode(encoded)
-    let success = (encoded == url)
+    let success = (decoded == url)
     console.log("Raw: " + url)
     console.log("Encoded: " + encoded)
     console.log("Decoded: " + decoded)
